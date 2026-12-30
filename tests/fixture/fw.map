@@ -1,0 +1,209 @@
+
+Discarded input sections
+
+ .group         0x00000000        0xc /tmp/ccijYN8C.o
+ .group         0x00000000        0xc /tmp/ccijYN8C.o
+ .group         0x00000000        0xc /tmp/ccWuEasa.o
+ .group         0x00000000        0xc /tmp/ccWuEasa.o
+ .group         0x00000000        0xc /tmp/ccWuEasa.o
+ .debug_macro   0x00000000      0xac6 /tmp/ccWuEasa.o
+ .debug_macro   0x00000000      0x34e /tmp/ccWuEasa.o
+ .group         0x00000000        0xc /tmp/cc0R1Adh.o
+ .group         0x00000000        0xc /tmp/cc0R1Adh.o
+ .debug_macro   0x00000000      0xac6 /tmp/cc0R1Adh.o
+ .debug_macro   0x00000000      0x34e /tmp/cc0R1Adh.o
+ .group         0x00000000        0xc /tmp/ccAWwFz2.o
+ .group         0x00000000        0xc /tmp/ccAWwFz2.o
+ .debug_macro   0x00000000      0xac6 /tmp/ccAWwFz2.o
+ .debug_macro   0x00000000      0x34e /tmp/ccAWwFz2.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+FLASH            0x08000000         0x00040000         xr
+RAM              0x20000000         0x00010000         xrw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD /tmp/ccijYN8C.o
+LOAD /tmp/ccWuEasa.o
+LOAD /tmp/cc0R1Adh.o
+LOAD /tmp/ccAWwFz2.o
+
+.text           0x08000000      0x320
+ *(.isr)
+ .isr           0x08000000       0x40 /tmp/ccijYN8C.o
+                0x08000000                vektor
+ *(.text*)
+ .text          0x08000040        0x0 /tmp/ccijYN8C.o
+ .text.Reset    0x08000040       0x40 /tmp/ccijYN8C.o
+                0x08000040                Reset
+ .text          0x08000080        0x0 /tmp/ccWuEasa.o
+ .text.main     0x08000080       0x34 /tmp/ccWuEasa.o
+                0x08000080                main
+ .text          0x080000b4        0x0 /tmp/cc0R1Adh.o
+ .text.pid_calis
+                0x080000b4       0x14 /tmp/cc0R1Adh.o
+                0x080000b4                pid_calis
+ .text          0x080000c8        0x0 /tmp/ccAWwFz2.o
+ *(.rodata*)
+ .rodata.dolgu  0x080000c8      0x258 /tmp/ccijYN8C.o
+                0x080000c8                dolgu
+                0x08000320                        . = ALIGN (0x4)
+                0x08000320                        _sidata = LOADADDR (.data)
+
+.glue_7         0x08000320        0x0
+ .glue_7        0x08000320        0x0 linker stubs
+
+.glue_7t        0x08000320        0x0
+ .glue_7t       0x08000320        0x0 linker stubs
+
+.vfp11_veneer   0x08000320        0x0
+ .vfp11_veneer  0x08000320        0x0 linker stubs
+
+.v4_bx          0x08000320        0x0
+ .v4_bx         0x08000320        0x0 linker stubs
+
+.iplt           0x08000320        0x0
+ .iplt          0x08000320        0x0 /tmp/ccijYN8C.o
+
+.rel.dyn        0x08000320        0x0
+ .rel.iplt      0x08000320        0x0 /tmp/ccijYN8C.o
+
+.data           0x20000000       0x3c load address 0x08000320
+                0x20000000                        _sdata = .
+ *(.data*)
+ .data          0x20000000        0x0 /tmp/ccijYN8C.o
+ .data          0x20000000        0x0 /tmp/ccWuEasa.o
+ .data.yerel.0  0x20000000        0x2 /tmp/ccWuEasa.o
+ *fill*         0x20000002        0x6 
+ .data.hassas   0x20000008        0x8 /tmp/ccWuEasa.o
+                0x20000008                hassas
+ .data.pid      0x20000010       0x14 /tmp/ccWuEasa.o
+                0x20000010                pid
+ .data.matris   0x20000024        0x6 /tmp/ccWuEasa.o
+                0x20000024                matris
+ *fill*         0x2000002a        0x2 
+ .data.adc      0x2000002c        0x8 /tmp/ccWuEasa.o
+                0x2000002c                adc
+ .data.durum    0x20000034        0x1 /tmp/ccWuEasa.o
+                0x20000034                durum
+ .data.buton    0x20000035        0x1 /tmp/ccWuEasa.o
+                0x20000035                buton
+ .data.motor_rpm
+                0x20000036        0x2 /tmp/ccWuEasa.o
+                0x20000036                motor_rpm
+ .data.sicaklik
+                0x20000038        0x4 /tmp/ccWuEasa.o
+                0x20000038                sicaklik
+ .data          0x2000003c        0x0 /tmp/cc0R1Adh.o
+ .data          0x2000003c        0x0 /tmp/ccAWwFz2.o
+                0x2000003c                        . = ALIGN (0x4)
+                0x2000003c                        _edata = .
+
+.igot.plt       0x2000003c        0x0 load address 0x0800035c
+ .igot.plt      0x2000003c        0x0 /tmp/ccijYN8C.o
+
+.bss            0x2000003c       0x10 load address 0x0800035c
+                0x2000003c                        _sbss = .
+ *(.bss*)
+ .bss           0x2000003c        0x0 /tmp/ccijYN8C.o
+ .bss           0x2000003c        0x0 /tmp/ccWuEasa.o
+ .bss.mesaj     0x2000003c        0x4 /tmp/ccWuEasa.o
+                0x2000003c                mesaj
+ .bss.sayac     0x20000040        0x4 /tmp/ccWuEasa.o
+                0x20000040                sayac
+ .bss           0x20000044        0x0 /tmp/cc0R1Adh.o
+ .bss.yerel     0x20000044        0x1 /tmp/cc0R1Adh.o
+ .bss           0x20000045        0x0 /tmp/ccAWwFz2.o
+ *fill*         0x20000045        0x3 
+ .bss.surucu_tik
+                0x20000048        0x4 /tmp/ccAWwFz2.o
+                0x20000048                surucu_tik
+ *(COMMON)
+                0x2000004c                        . = ALIGN (0x4)
+                0x2000004c                        _ebss = .
+OUTPUT(fw.elf elf32-littlearm)
+LOAD linker stubs
+
+.debug_info     0x00000000      0x5db
+ .debug_info    0x00000000      0x162 /tmp/ccijYN8C.o
+ .debug_info    0x00000162      0x2bf /tmp/ccWuEasa.o
+ .debug_info    0x00000421      0x130 /tmp/cc0R1Adh.o
+ .debug_info    0x00000551       0x8a /tmp/ccAWwFz2.o
+
+.debug_abbrev   0x00000000      0x37a
+ .debug_abbrev  0x00000000       0xe6 /tmp/ccijYN8C.o
+ .debug_abbrev  0x000000e6      0x168 /tmp/ccWuEasa.o
+ .debug_abbrev  0x0000024e       0xdb /tmp/cc0R1Adh.o
+ .debug_abbrev  0x00000329       0x51 /tmp/ccAWwFz2.o
+
+.debug_loclists
+                0x00000000       0x5d
+ .debug_loclists
+                0x00000000       0x5d /tmp/ccijYN8C.o
+
+.debug_aranges  0x00000000       0x78
+ .debug_aranges
+                0x00000000       0x20 /tmp/ccijYN8C.o
+ .debug_aranges
+                0x00000020       0x20 /tmp/ccWuEasa.o
+ .debug_aranges
+                0x00000040       0x20 /tmp/cc0R1Adh.o
+ .debug_aranges
+                0x00000060       0x18 /tmp/ccAWwFz2.o
+
+.debug_rnglists
+                0x00000000       0x39
+ .debug_rnglists
+                0x00000000       0x13 /tmp/ccijYN8C.o
+ .debug_rnglists
+                0x00000013       0x13 /tmp/ccWuEasa.o
+ .debug_rnglists
+                0x00000026       0x13 /tmp/cc0R1Adh.o
+
+.debug_macro    0x00000000      0xeaf
+ .debug_macro   0x00000000       0x1a /tmp/ccijYN8C.o
+ .debug_macro   0x0000001a      0xac6 /tmp/ccijYN8C.o
+ .debug_macro   0x00000ae0      0x34e /tmp/ccijYN8C.o
+ .debug_macro   0x00000e2e       0x27 /tmp/ccWuEasa.o
+ .debug_macro   0x00000e55       0x22 /tmp/ccWuEasa.o
+ .debug_macro   0x00000e77       0x1e /tmp/cc0R1Adh.o
+ .debug_macro   0x00000e95       0x1a /tmp/ccAWwFz2.o
+
+.debug_line     0x00000000      0x289
+ .debug_line    0x00000000       0xc0 /tmp/ccijYN8C.o
+ .debug_line    0x000000c0       0xd3 /tmp/ccWuEasa.o
+ .debug_line    0x00000193       0x92 /tmp/cc0R1Adh.o
+ .debug_line    0x00000225       0x64 /tmp/ccAWwFz2.o
+
+.debug_str      0x00000000     0x388a
+ .debug_str     0x00000000     0x388a /tmp/ccijYN8C.o
+                               0x38e8 (size before relaxing)
+ .debug_str     0x0000388a     0x39b3 /tmp/ccWuEasa.o
+ .debug_str     0x0000388a     0x38e2 /tmp/cc0R1Adh.o
+ .debug_str     0x0000388a     0x38b5 /tmp/ccAWwFz2.o
+
+.comment        0x00000000       0x26
+ .comment       0x00000000       0x26 /tmp/ccijYN8C.o
+                                 0x27 (size before relaxing)
+ .comment       0x00000026       0x27 /tmp/ccWuEasa.o
+ .comment       0x00000026       0x27 /tmp/cc0R1Adh.o
+ .comment       0x00000026       0x27 /tmp/ccAWwFz2.o
+
+.ARM.attributes
+                0x00000000       0x34
+ .ARM.attributes
+                0x00000000       0x34 /tmp/ccijYN8C.o
+ .ARM.attributes
+                0x00000034       0x34 /tmp/ccWuEasa.o
+ .ARM.attributes
+                0x00000068       0x34 /tmp/cc0R1Adh.o
+ .ARM.attributes
+                0x0000009c       0x34 /tmp/ccAWwFz2.o
+
+.debug_frame    0x00000000       0x70
+ .debug_frame   0x00000000       0x28 /tmp/ccijYN8C.o
+ .debug_frame   0x00000028       0x28 /tmp/ccWuEasa.o
+ .debug_frame   0x00000050       0x20 /tmp/cc0R1Adh.o

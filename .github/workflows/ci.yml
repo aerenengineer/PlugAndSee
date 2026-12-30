@@ -1,0 +1,38 @@
+name: test and exe
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}" }
+      - run: pip install -e . pytest
+      - run: pytest -q tests
+  exe:
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -e . pyinstaller
+      - run: pyinstaller PlugAndSee.spec
+      - uses: actions/upload-artifact@v4
+        with: { name: PlugAndSee-windows, path: dist/PlugAndSee.exe }
+      - if: startsWith(github.ref, 'refs/tags/v')
+        run: gh release create "${{ github.ref_name }}" dist/PlugAndSee.exe --generate-notes
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }

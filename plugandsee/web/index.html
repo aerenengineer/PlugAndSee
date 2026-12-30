@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PlugAndSee</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23257de0'/%3E%3Cpath d='M5 18h6l3-9 5 15 3-6h5' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;--bg:#f3f4f6;--surface:#fff;--sunk:#f7f8f9;--line:#e1e4e8;--ink:#191919;--ink2:#5c6166;--series:#257de0;--fill:#257de01a;--good:#008a17;--warn:#9a5b00;--bad:#c92a2b;--idle:#8a9096;--on:#257de0;--onink:#fff}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme=light])){color-scheme:dark;--bg:#111214;--surface:#191919;--sunk:#202124;--line:#303236;--ink:#efefef;--ink2:#a3a7ab;--series:#338ced;--fill:#338ced22;--good:#2fc447;--warn:#e0a030;--bad:#ff8080;--idle:#7d8287;--on:#338ced;--onink:#081422}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#111214;--surface:#191919;--sunk:#202124;--line:#303236;--ink:#efefef;--ink2:#a3a7ab;--series:#338ced;--fill:#338ced22;--good:#2fc447;--warn:#e0a030;--bad:#ff8080;--idle:#7d8287;--on:#338ced;--onink:#081422}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+button,select,input{background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:5px 11px;min-height:32px}
+button{cursor:pointer}button:hover{border-color:var(--ink2)}
+:focus-visible{outline:2px solid var(--series);outline-offset:1px}
+button.pri{background:var(--series);border-color:var(--series);color:var(--onink);font-weight:600}
+button[aria-pressed=true]{border-color:var(--series);background:var(--fill)}
+[hidden]{display:none!important}
+.mono{font-family:ui-monospace,"Cascadia Mono",Consolas,Menlo,monospace}
+.mut{color:var(--ink2)}
+header.top{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding:10px 20px;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.brand{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-right:auto;display:flex;align-items:center;gap:9px}
+.brand svg{width:26px;height:26px}
+.seg{display:inline-flex}.seg button{border-radius:0;margin-left:-1px}.seg button:first-child{border-radius:7px 0 0 7px;margin:0}.seg button:last-child{border-radius:0 7px 7px 0}
+main{max-width:1440px;margin:0 auto;padding:18px 20px 60px;display:grid;gap:18px}
+.dev{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.dh{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;padding:13px 16px}
+.dh h2{margin:0;font-size:17px;letter-spacing:-.01em}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.st i{width:9px;height:9px;border-radius:50%;background:currentColor}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}.idle{color:var(--idle)}
+.sp{margin-left:auto}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.note{margin:0 16px 12px;padding:9px 12px;border-radius:8px;background:var(--sunk);color:var(--ink2);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note b{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1px;background:var(--surface);border-top:1px solid var(--line);overflow:hidden}
+.tile{box-shadow:0 0 0 1px var(--line);padding:11px 14px 8px;min-width:0;position:relative}
+.tile.big{grid-column:1/-1;order:-1}
+.tile .n{display:flex;align-items:center;gap:6px;color:var(--ink2);font-size:13px}
+.tile .n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .n button{border:0;background:none;padding:0 5px;min-height:24px;color:var(--ink2);margin-left:auto}
+.tile .n button+button{margin-left:0}
+.tile .v{font-size:27px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .v small{font-size:14px;font-weight:500;color:var(--ink2);margin-left:4px;letter-spacing:0}
+.tile canvas{display:block;width:100%;height:64px;margin-top:4px;cursor:crosshair}
+.tile.big canvas{height:260px}
+.tile .mm{display:flex;justify-content:space-between;color:var(--ink2);font-size:12px;font-variant-numeric:tabular-nums}
+.pins{border-top:1px solid var(--line);padding:12px 16px;display:grid;gap:9px}
+.pg{display:grid;grid-template-columns:64px 1fr;gap:8px;align-items:start}
+.pg>b{padding-top:9px;font-size:13px}
+.pl{display:flex;flex-wrap:wrap;gap:4px}
+.pin{min-width:50px;padding:3px 5px;border-radius:6px;text-align:center;line-height:1.25;background:var(--sunk);font-size:12px}
+.pin.on{background:var(--on);color:var(--onink);border-color:var(--on)}
+.pin small{display:block;font-size:11px;opacity:.85}
+.pin.an{opacity:.6}.pin[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+details{border-top:1px solid var(--line)}
+summary{padding:10px 16px;cursor:pointer;font-weight:600}
+.term{height:220px;overflow:auto;margin:0 16px;padding:8px 10px;background:var(--sunk);border-radius:8px;font-size:12.5px;white-space:pre-wrap;word-break:break-word}
+.term .tx{color:var(--series)}.term .sys{color:var(--ink2)}
+.row{display:flex;gap:6px;padding:8px 16px 14px;flex-wrap:wrap}.row input{flex:1;min-width:160px}
+.vars{max-height:300px;overflow:auto;margin:0 16px 14px;border:1px solid var(--line);border-radius:8px}
+.vars label{display:grid;grid-template-columns:22px minmax(120px,1fr) auto auto;gap:8px;padding:5px 10px;align-items:center;border-bottom:1px solid var(--line);cursor:pointer}
+.vars label:last-child{border:0}.vars label>.mono{overflow:hidden;text-overflow:ellipsis}
+.vars input{min-height:0;margin:0}.vars select{min-height:26px;padding:0 4px}
+.bd{border-top:1px solid var(--line);padding:12px 16px 16px}
+.bh{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.bw{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:24px;align-items:start}
+.bw.solo{grid-template-columns:minmax(0,1fr)}
+.brd{display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);max-width:760px;width:100%;margin:0 auto}
+.pcb{background:#23303c;color:#fff;border-radius:10px;display:flex;flex-direction:column;align-items:center;padding:14px 26px;text-align:center;grid-row:1/span 40;grid-column:2;gap:8px}
+.pcb.usbb{flex-direction:column-reverse}
+.pcb .usb{width:44px;height:17px;border-radius:3px;background:#b9c0c7;color:#23303c;font-size:10px;font-weight:700;line-height:17px}
+.pcb .mcu{margin:auto 0;background:#10161c;border:1px solid #5a6875;border-radius:6px;padding:16px 8px;width:100%;font-weight:600;font-size:14px}
+.pr{display:flex;align-items:center;gap:7px;height:27px;min-width:0;border:0;background:none;padding:0;min-height:0;width:100%;border-radius:0}
+.pr.l{grid-column:1;justify-content:flex-end}.pr.r{grid-column:3;justify-content:flex-start;flex-direction:row-reverse;justify-content:flex-end}
+.pr .nm{min-width:58px;text-align:center;border:1px solid var(--line);background:var(--sunk);border-radius:5px;font-size:12px;line-height:20px;padding:0 5px}
+.pr .leg{width:16px;height:3px;background:var(--idle);flex:none}
+.pr .tx{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .tx b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.pr .ar{font-size:14px;line-height:1;width:19px;text-align:center;flex:none;color:var(--ink2)}
+.pr.on .nm{background:var(--on);color:var(--onink);border-color:var(--on)}.pr.on .leg{background:var(--on)}
+.pr.nc{opacity:.62}.pr.pw .nm{border-style:dashed}
+button.pr:hover .nm{border-color:var(--ink)}.pr[aria-pressed=true] .nm{outline:2px solid var(--ink)}
+.sl{display:grid;gap:14px;align-content:start}.sl h3{margin:0 0 6px;font-size:14px}
+.sn{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.sn small{color:var(--ink2);font-size:12.5px;grid-column:1/-1}
+.vin{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vin input{width:74px}.vin select{max-width:130px}
+.fine{font-size:12.5px;color:var(--ink2);margin:6px 0 0}
+@media(max-width:1050px){.bw{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.brd{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)}.pcb{padding:10px 4px}.pcb .mcu{font-size:11px;padding:8px 2px}.pr{gap:3px}.pr .nm{min-width:44px;font-size:11px;padding:0 2px}.pr .leg{width:5px}.pr .tx{font-size:11px}}
+.empty{padding:46px 20px;text-align:center;background:var(--surface);border:1px dashed var(--idle);border-radius:12px}
+.empty h1{font-size:27px;margin:0 0 6px;letter-spacing:-.02em}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;max-width:900px;margin:28px auto 0;text-align:left}
+.ways h3{margin:0 0 3px;font-size:15px}.ways p{margin:0;color:var(--ink2)}
+.avail{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.avail>div{display:flex;gap:9px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:6px 6px 6px 12px}
+#tip{position:fixed;pointer-events:none;z-index:9;background:var(--ink);color:var(--surface);padding:4px 8px;border-radius:6px;font-size:12px;font-variant-numeric:tabular-nums}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:9px 15px;border-radius:8px;z-index:10;max-width:90vw}
+#off{background:var(--bad);color:var(--surface);padding:7px 20px;font-weight:600}
+@media(max-width:600px){main{padding:12px}header.top{padding:10px 12px}.pg{grid-template-columns:1fr}.pg>b{padding:0}.vars label{grid-template-columns:22px 1fr auto}.vars label>.src{display:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--series)"/><path d="M5 18h6l3-9 5 15 3-6h5" fill="none" stroke="var(--onink)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>PlugAndSee</div>
+  <div class="seg" id="win"></div>
+  <button id="pause"></button>
+  <button id="auto"></button>
+  <button id="addnet"></button>
+  <button id="lang"></button>
+</header>
+<div id="off" role="alert" hidden></div>
+<main>
+  <form id="netform" class="avail" hidden><input id="addr" placeholder="raspberrypi.local" size="28"><button class="pri" id="netgo"></button><button type="button" id="netscan"></button></form>
+  <section class="avail" id="avail" hidden></section>
+  <section class="empty" id="empty" hidden></section>
+  <div id="devs" style="display:grid;gap:18px"></div>
+</main>
+<div id="tip" hidden></div><div id="toast" role="status" hidden></div>
+<script>
+"use strict";
+const T={tr:{
+ pause:"Duraklat",resume:"Devam et",auto:"Otomatik bağlan",net:"Ağ cihazı ekle",connect:"Bağlan",scan:"Ağda ara",
+ off:"PlugAndSee programı kapandı. Yeniden başlatınca bu sayfa kendiliğinden devam eder.",
+ e1:"Kartı tak",e2:"Tanıyıp kendiliğinden bağlanacağım.",
+ w1:"STM32 + ST-Link",w1p:"Yazılıma dokunmadan değişkenleri ve pinleri okur. Projenin .elf dosyasını bilgisayarında kendisi bulur.",
+ w2:"USB: Arduino, ESP32, Pico, STM32",w2p:"Kartın Serial.print ile yazdığı sayıları grafiğe çevirir. Baud ayarı gerekmez.",
+ w3:"Raspberry Pi",w3p:"Pi'de pi_agent.py dosyasını çalıştır, sonra “Ağ cihazı ekle” ile bağlan.",
+ other:"Bağlı olmayanlar:",release:"Bırak",reltip:"Portu/ST-Link'i serbest bırakır; IDE'den yazılım yüklemeden önce bas",remove:"Kaldır",csv:"CSV indir",clear:"Temizle",reset:"Reset",
+ live:"Canlı",connecting:"Bağlanıyor",silent:"Bağlı, veri gelmiyor",busy:"Port meşgul",perm:"Port izni yok",error:"Bağlanamadı",released:"Bırakıldı",unplugged:"Bağlantı koptu",baud:"Baud aranıyor",binary:"Metin olmayan veri",
+ h_silent:"Port açık ama kart bir şey yazmıyor. USB'den yalnızca kartın kodunun Serial.print ile gönderdiği veri görülebilir.",
+ h_busy:"Bu portu başka bir program kullanıyor. Arduino IDE seri monitörü gibi programları kapat; kendiliğinden bağlanacak.",
+ h_perm:"Linux'ta kullanıcını dialout grubuna ekle: sudo usermod -aG dialout $USER",
+ h_released:"IDE'den yazılım yükleyebilirsin. Bitince “Bağlan”a bas.",
+ h_binary:"Kart metin yerine ikili veri gönderiyor ya da alışılmadık bir baud kullanıyor. Baud'u yukarıdan elle seçebilirsin.",
+ h_swderr:"ST-Link'i başka program (CubeIDE, CubeProgrammer) kullanıyor olabilir; karta besleme ve SWDIO/SWCLK/GND bağlantısını da kontrol et.",
+ h_wait:"Veri geliyor ama içinde sayı bulunamadı. Örnek biçim: sicaklik: 24.5",
+ autob:"Oto",send:"Gönder",sendph:"Karta gönder…",term:"Seri monitör",log:"Olaylar",vars:"Değişken seç",varph:"Değişken ara…",
+ file:".elf / .map seç",search:"Yeniden ara",rate:"Hız",
+ f_searching:"Çipteki yazılımla eşleşen .elf aranıyor…",f_missing:"Çipteki yazılımla eşleşen .elf bulunamadı. Dosyayı kendin seçebilirsin; pinler yine de okunur.",f_none:"Değişken isimleri için .elf dosyası gerekli.",
+ m_true:"çipteki yazılımla birebir aynı",m_false:"çipteki yazılımla AYNI DEĞİL, değerler yanlış olabilir",m_null:"çiple karşılaştırılamadı",
+ nopick:"Henüz değişken seçilmedi. Aşağıdan seç.",slow:"STM32CubeProgrammer üzerinden okunuyor (~1 Hz).",
+ min:"en az",max:"en çok",big:"Büyüt",small:"Küçült",rem:"Gösterme",pinh:"Grafiğini çizmek için pine tıkla",none:"Sonuç yok",
+ board:"Kart",sens:"Takılı sensörler",nosens:"Henüz sensör bulunamadı.",i2cfix:"I2C hattı LOW'da kalmış: sensör takılı değil ya da SDA/SCL ters/kısa devre olabilir.",
+ sure:"kesin",guess:"tahmin",scanw:"Tek telli sensör ara",scanwt:"DHT11/22 ve DS18B20 için boştaki pinlere kısa bir LOW darbesi gönderir. Pinlerde röle ya da başka kart çıkışı varken kullanma.",scanning:"Pinler yoklanıyor…",
+ analogn:"LDR, LM35, potansiyometre gibi analog sensörler kendini tanıtmaz; o pinde yalnızca voltaj görünür.",
+ nc:"boşta",noms:"ölçülmüyor",mtara:"Tarayıcı yazılımı çalışıyor",mkod:"Kendi kodun çalışıyor",vin:"VIN ölçümü",voff:"Kapalı",ratio:"oran",
+ vinh:"Kart VIN'i kendisi ölçemez. İki eşit dirençle (ör. 2×100 kΩ) böl, ortasını seçtiğin analog pine bağla, oranı 2 yaz. VIN'i pine doğrudan bağlama, pin yanar.",
+ vinh2:"6 V üstü için oranı büyüt (ör. 47k/10k → 5.7).",vinkod:"Kendi kodunda ölçüm için PlugAndSee.measure(34) satırını ekle.",v5:"5V pini (kartın kendi ölçümü, yaklaşık)",
+ lib:"Kart şemasını, pinlerin giriş/çıkış durumunu ve takılı sensörleri görmek için karta PlugAndSee kütüphanesi gerekir: kendi koduna 2 satır ekle ya da boş karta SensorScanner örneğini yükle.",libb:"Kütüphaneyi indir",
+ in:"giriş",out:"çıkış",af:"özel",an:"analog",now:"şimdi",ago:"sn önce"
+},en:{
+ pause:"Pause",resume:"Resume",auto:"Auto-connect",net:"Add network device",connect:"Connect",scan:"Scan network",
+ off:"PlugAndSee has stopped. This page resumes on its own once you restart it.",
+ e1:"Plug in a board",e2:"It will be recognised and connected automatically.",
+ w1:"STM32 + ST-Link",w1p:"Reads variables and pins without touching the firmware. Finds your project's .elf by itself.",
+ w2:"USB: Arduino, ESP32, Pico, STM32",w2p:"Charts the numbers your board sends with Serial.print. No baud setup.",
+ w3:"Raspberry Pi",w3p:"Run pi_agent.py on the Pi, then use “Add network device”.",
+ other:"Not connected:",release:"Release",reltip:"Frees the port/ST-Link; press before flashing from your IDE",remove:"Remove",csv:"Download CSV",clear:"Clear",reset:"Reset",
+ live:"Live",connecting:"Connecting",silent:"Connected, no data",busy:"Port busy",perm:"No port permission",error:"Could not connect",released:"Released",unplugged:"Disconnected",baud:"Detecting baud",binary:"Non-text data",
+ h_silent:"The port is open but the board is not printing. Over USB only what the sketch sends with Serial.print is visible.",
+ h_busy:"Another program is using this port. Close e.g. the Arduino serial monitor; it will connect on its own.",
+ h_perm:"On Linux add your user to the dialout group: sudo usermod -aG dialout $USER",
+ h_released:"You can flash from your IDE now. Press “Connect” when done.",
+ h_binary:"The board sends binary data or uses an unusual baud rate. You can pick the baud manually above.",
+ h_swderr:"Another program (CubeIDE, CubeProgrammer) may be using the ST-Link; also check board power and SWDIO/SWCLK/GND.",
+ h_wait:"Data is arriving but no numbers were found. Example format: temperature: 24.5",
+ autob:"Auto",send:"Send",sendph:"Send to board…",term:"Serial monitor",log:"Events",vars:"Choose variables",varph:"Search variables…",
+ file:"Pick .elf / .map",search:"Search again",rate:"Rate",
+ f_searching:"Looking for the .elf that matches the chip…",f_missing:"No .elf matching the chip was found. Pick it yourself; pins are read regardless.",f_none:"An .elf file is needed for variable names.",
+ m_true:"identical to the firmware on the chip",m_false:"NOT the firmware on the chip, values may be wrong",m_null:"could not be compared with the chip",
+ nopick:"No variables chosen yet. Pick some below.",slow:"Reading through STM32CubeProgrammer (~1 Hz).",
+ min:"min",max:"max",big:"Enlarge",small:"Shrink",rem:"Hide",pinh:"Click a pin to chart it",none:"No results",
+ board:"Board",sens:"Attached sensors",nosens:"No sensors found yet.",i2cfix:"The I2C bus is stuck LOW: no sensor attached, or SDA/SCL swapped or shorted.",
+ sure:"certain",guess:"guess",scanw:"Find single-wire sensors",scanwt:"Sends a short LOW pulse to idle pins to find DHT11/22 and DS18B20. Do not use while relays or other outputs are wired to the pins.",scanning:"Probing pins…",
+ analogn:"Analog parts such as LDR, LM35 or potentiometers cannot identify themselves; only the voltage shows on that pin.",
+ nc:"open",noms:"not measured",mtara:"Scanner sketch running",mkod:"Your own code running",vin:"VIN measurement",voff:"Off",ratio:"ratio",
+ vinh:"The board cannot measure VIN itself. Divide it with two equal resistors (e.g. 2×100 kΩ), wire the midpoint to the analog pin you pick and enter ratio 2. Never wire VIN straight to a pin, it will burn.",
+ vinh2:"Above 6 V use a larger ratio (e.g. 47k/10k → 5.7).",vinkod:"With your own code, add PlugAndSee.measure(34) to enable measuring.",v5:"5V pin (measured by the board, approximate)",
+ lib:"To see the board diagram, pin directions and attached sensors the board needs the PlugAndSee library: add 2 lines to your code, or load the SensorScanner example on an empty board.",libb:"Download library",
+ in:"in",out:"out",af:"alt",an:"analog",now:"now",ago:"s ago"
+}};
+// Sunucu mesajları İngilizce gelir; Türkçe arayüzde çevrilir
+const M={"device is no longer plugged in": "cihaz artık takılı değil", "example address: raspberrypi.local or 192.168.1.20:8770": "adres örneği: raspberrypi.local ya da 192.168.1.20:8770", "unplug the board first": "önce kartı çıkar", "port is not open": "port açık değil", "invalid baud rate": "geçersiz baud", "the board is not running the SensorScanner sketch": "kartta SensorScanner yazılımı çalışmıyor", "this board cannot be reset from here": "bu kart buradan resetlenemez", "not an ARM ELF": "ARM ELF değil", "no probe found": "probe yok", "STM32CubeProgrammer not found": "STM32CubeProgrammer bulunamadı", "the chip did not answer": "çip cevap vermedi", "no ST-Link driver found": "ST-Link sürücüsü bulunamadı", "connection closed": "bağlantı kapalı", "the chip stopped answering": "çip cevap vermiyor", ".elf or .map file not found": ".elf veya .map dosyası bulunamadı", "no such variable": "değişken yok", "type size does not match": "tip boyutu uymuyor", "64 variables at most": "en fazla 64 değişken", "the library is not in this install; use the arduino/PlugAndSee folder from the GitHub repo": "kütüphane bu kurulumda yok; GitHub deposundaki arduino/PlugAndSee klasörünü kullan", "device not found": "cihaz bulunamadı", "file is too large": "dosya çok büyük", "pick a .elf or .map file": "bir .elf ya da .map dosyası seç", "unknown action: ": "bilinmeyen işlem: ", "files cannot be picked in demo mode": "demo modunda dosya seçilemez", "network devices cannot be added in demo mode": "demo modunda ağ cihazı eklenemez", "could not connect": "bağlanamadı"};
+const W={"unknown device": "tanınmayan cihaz", "several devices": "birden çok cihaz", "single wire": "tek tel", "family": "aile", "variables": "değişken", "temperature-humidity": "sıcaklık-nem", "compass": "pusula", "light": "ışık", "LCD display": "LCD ekran", "OLED display": "OLED ekran", "touch": "dokunmatik", "clock module": "saat modülünde", "clock": "saat", "gas": "gaz", "I2C multiplexer": "I2C çoklayıcı", "distance": "mesafe", "pin expander": "pin çoğaltıcı", "thermal": "termal", "clone": "klon"};
+function tr(s){if(lang!=="tr"||!s)return s;for(const k in M)if(s.includes(k))s=s.replace(k,M[k]);return s}
+function trw(s){if(lang!=="tr"||!s)return s;for(const k in W)s=s.replace(k,W[k]);return s}
+const store={get(k,d){try{return localStorage.getItem(k)??d}catch{return d}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let lang=store.get("lang",(navigator.language||"tr").startsWith("tr")?"tr":"en"),L=T[lang]||T.tr;
+let win=+store.get("win",30)||30,paused=false,epoch="",seq=0,skew=0,last=null,pauseAt=0;
+const $=s=>document.querySelector(s);
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function btn(text,fn,cls){const b=el("button",cls,text);b.type="button";b.onclick=fn;return b}
+function setText(e,t){if(e.textContent!==t)e.textContent=t}
+let tt;function toast(m){const e=$("#toast");e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,4500)}
+async function act(o){try{const r=await fetch("/api/action",{method:"POST",headers:{"X-PlugAndSee":"1","Content-Type":"application/json"},body:JSON.stringify(o)});
+ const j=await r.json();if(!r.ok)toast(tr(j.error));return r.ok}catch{toast(L.off);return false}}
+function fmt(v){if(v==null)return"–";if(Number.isInteger(v))return Math.abs(v)<1e15?String(v):v.toExponential(4);
+ const a=Math.abs(v);if(a!==0&&(a>=1e7||a<1e-4))return v.toExponential(3);const f=v.toFixed(a>=1000?1:a>=100?2:a>=1?3:4),s=String(v);return s.length<f.length?s:f}
+
+
+// Kart dizilimleri: sol ve sağ sıra yukarıdan aşağı. Sayı = GPIO/dijital no, "Ad|no" = karttaki yazı farklı, harfle başlayan = besleme/özel
+const BOARDS={
+ "ESP32 DevKit V1 (30)":{c:"ESP32",u:1,l:"EN,VP|36,VN|39,34,35,32,33,25,26,27,14,12,13,GND,VIN",r:"23,22,TX0|1,RX0|3,21,19,18,5,TX2|17,RX2|16,4,2,15,GND,3V3"},
+ "ESP32 DevKitC V4 (38)":{c:"ESP32",u:1,l:"3V3,EN,VP|36,VN|39,34,35,32,33,25,26,27,14,12,GND,13,D2|9,D3|10,CMD|11,5V",r:"GND,23,22,TX|1,RX|3,21,GND,19,18,5,17,16,4,0,2,15,D1|8,D0|7,CLK|6"},
+ "ESP32-S3-DevKitC-1":{c:"ESP32-S3",u:1,l:"3V3,3V3,RST,4,5,6,7,15,16,17,18,8,3,46,9,10,11,12,13,14,5V,GND",r:"GND,TX|43,RX|44,1,2,42,41,40,39,38,37,36,35,0,45,48,47,21,20,19,GND,GND"},
+ "NodeMCU (ESP8266)":{c:"ESP8266",u:1,l:"A0,RSV,RSV,SD3|10,SD2|9,SD1|8,CMD|11,SD0|7,CLK|6,GND,3V3,EN,RST,GND,VIN",r:"D0|16,D1|5,D2|4,D3|0,D4|2,3V3,GND,D5|14,D6|12,D7|13,D8|15,RX|3,TX|1,GND,3V3"},
+ "Arduino Uno":{c:"ATMEGA328P",u:0,l:"IOREF,RST,3V3,5V,GND,GND,VIN,A0,A1,A2,A3,A4,A5",r:"AREF,GND,13,12,11,10,9,8,7,6,5,4,3,2,TX|1,RX|0"},
+ "Arduino Nano":{c:"ATMEGA328P",u:0,l:"13,3V3,AREF,A0,A1,A2,A3,A4,A5,A6,A7,5V,RST,GND,VIN",r:"12,11,10,9,8,7,6,5,4,3,2,GND,RST,RX|0,TX|1"},
+ "Raspberry Pi (40)":{c:"RASPBERRY PI",u:2,l:"3V3,2,3,4,GND,17,27,22,3V3,10,9,11,GND,0,5,6,13,19,26,GND",r:"5V,5V,GND,14,15,18,GND,23,24,GND,25,8,7,1,GND,12,GND,16,20,21"}};
+function boardOf(chip){const ks=Object.keys(BOARDS).filter(k=>BOARDS[k].c===chip);return ks}
+const V=mv=>(mv/1000).toFixed(2)+" V";
+const devs=new Map();
+class Dev{
+ constructor(id){this.id=id;this.ch=new Map();this.varq="";this.build()}
+ build(){
+  const r=this.root=el("section","dev"),h=el("div","dh");
+  this.h=el("h2");this.det=el("span","mut mono");this.st=el("span","st");this.st.append(el("i"),this.stt=el("span"));
+  this.acts=el("div","acts sp");h.append(this.h,this.st,this.det,this.acts);
+  this.baud=el("select");this.baud.setAttribute("aria-label","Baud");
+  this.baud.onchange=()=>act({id:this.id,op:"baud",baud:+this.baud.value||null});
+  this.rate=el("select");this.rate.setAttribute("aria-label",L.rate);
+  for(const x of[1,5,10,20,50,100]){const o=el("option",0,x+" Hz");o.value=x;this.rate.append(o)}
+  this.rate.onchange=()=>act({id:this.id,op:"rate",rate:+this.rate.value});
+  this.bReset=btn(L.reset,()=>act({id:this.id,op:"reset"}));
+  this.bCsv=btn(L.csv,()=>{location.href="/api/csv?id="+encodeURIComponent(this.id)});
+  this.bClear=btn(L.clear,()=>{act({id:this.id,op:"clear"});for(const c of this.ch.values())c.tile.remove();this.ch.clear();this.term.textContent=""});
+  this.bRel=btn(L.release,()=>act({id:this.id,op:"release"}));this.bRel.title=L.reltip;
+  this.bCon=btn(L.connect,()=>act({id:this.id,op:"connect"}),"pri");
+  this.bRem=btn(L.remove,()=>act({id:this.id,op:"remove"}));
+  this.acts.append(this.baud,this.rate,this.bReset,this.bClear,this.bCsv,this.bRem,this.bRel,this.bCon);
+  this.hint=el("div","note");this.fw=el("div","note");
+  this.fwt=el("span");this.fin=el("input");this.fin.type="file";this.fin.accept=".elf,.map,.axf,.out";this.fin.hidden=true;
+  this.fin.onchange=()=>{if(this.fin.files[0])this.upload(this.fin.files[0]);this.fin.value=""};
+  this.fw.append(this.fwt,this.fsp=el("span","acts sp"));
+  this.fsp.append(this.bSearch=btn(L.search,()=>act({id:this.id,op:"search"})),btn(L.file,()=>this.fin.click()),this.fin);
+  this.tiles=el("div","tiles");this.bd=el("div","bd");this.bd.hidden=true;this.lib=el("div","note");this.lib.append(el("span",0,L.lib),btn(L.libb,()=>{location.href="/api/lib"}));this.lib.hidden=true;this.pins=el("div","pins");
+  this.vd=el("details");this.vd.append(el("summary",0,L.vars));
+  const vr=el("div","row");this.vq=el("input");this.vq.placeholder=L.varph;this.vq.setAttribute("aria-label",L.varph);vr.append(this.vq);
+  this.vl=el("div","vars");this.vd.append(vr,this.vl);
+  let deb;this.vq.oninput=()=>{clearTimeout(deb);deb=setTimeout(()=>this.loadVars(),180)};this.vd.ontoggle=()=>{if(this.vd.open)this.loadVars()};
+  this.td=el("details");this.td.append(this.tsum=el("summary"));this.term=el("div","term mono");this.term.tabIndex=0;this.td.append(this.term);
+  this.sf=el("form","row");this.si=el("input","mono");this.si.placeholder=L.sendph;this.si.setAttribute("aria-label",L.sendph);
+  this.se=el("select");this.se.setAttribute("aria-label","EOL");for(const[v,t]of[["lf","LF"],["crlf","CR+LF"],["none","—"]]){const o=el("option",0,t);o.value=v;this.se.append(o)}
+  const sb=el("button",0,L.send);this.sf.append(this.si,this.se,sb);this.sf.onsubmit=async e=>{e.preventDefault();if(await act({id:this.id,op:"send",text:this.si.value,eol:this.se.value}))this.si.value=""};
+  this.td.append(this.sf,this.tpad=el("div","row"));
+  r.append(h,this.hint,this.fw,this.bd,this.tiles,this.pins,this.lib,this.vd,this.td);
+  r.ondragover=e=>{if(this.d?.kind==="swd")e.preventDefault()};
+  r.ondrop=e=>{if(this.d?.kind==="swd"&&e.dataTransfer.files[0]){e.preventDefault();this.upload(e.dataTransfer.files[0])}};
+  $("#devs").append(r);
+ }
+ async upload(f){try{const r=await fetch(`/api/upload?id=${encodeURIComponent(this.id)}&name=${encodeURIComponent(f.name)}`,{method:"POST",headers:{"X-PlugAndSee":"1"},body:f});
+  const j=await r.json();if(!r.ok)return toast(tr(j.error));this.vd.open=true;this.loadVars()}catch{toast(L.off)}}
+ async loadVars(){let v;try{const r=await fetch(`/api/vars?id=${encodeURIComponent(this.id)}&q=${encodeURIComponent(this.vq.value)}`);v=await r.json();if(!r.ok)return toast(tr(v.error))}catch{return}
+  this.vl.textContent="";if(!v.length){const p=el("div","mut",L.none);p.style.padding="8px 12px";this.vl.append(p)}
+  for(const x of v){const l=el("label"),c=el("input");c.type="checkbox";c.checked=x.on;
+   c.onchange=async()=>{if(!await act({id:this.id,op:"watch",name:x.name,on:c.checked}))c.checked=!c.checked};
+   let t;if(x.typed)t=el("span","mut mono",x.type);else{t=el("select","mono");const n=x.type.slice(1);for(const o of["u"+n,"i"+n].concat(n==="32"?["f32"]:[])){const q=el("option",0,o);q.value=o;t.append(q)}t.value=x.type;
+    t.onchange=()=>{act({id:this.id,op:"watch",name:x.name,on:c.checked,type:t.value})}}
+   const n=el("span","mono",x.name);n.title=x.name+"  "+x.addr;l.append(c,n,el("span","mut src",x.src),t);this.vl.append(l)}}
+ chan(k){let c=this.ch.get(k);if(c)return c;
+  c={k,t:[],v:[],min:Infinity,max:-Infinity,dirty:true};const e=c.tile=el("div","tile"),n=el("div","n");
+  const nm=el("span",0,k);nm.title=k;c.bb=btn("⤢",()=>{e.classList.toggle("big");c.lab();c.dirty=true;kick()});c.lab=()=>{const t=e.classList.contains("big")?L.small:L.big;c.bb.title=t;c.bb.setAttribute("aria-label",t+" "+k)};c.lab();
+  c.bx=btn("×",()=>this.hide(k));c.bx.title=L.rem;c.bx.setAttribute("aria-label",L.rem+" "+k);n.append(nm,c.bb,c.bx);
+  c.val=el("div","v");c.vt=document.createTextNode("");c.u=el("small");c.val.append(c.vt,c.u);
+  c.cv=el("canvas");c.cv.setAttribute("role","img");const mm=el("div","mm");c.mi=el("span");c.ma=el("span");mm.append(c.mi,c.ma);
+  e.append(n,c.val,c.cv,mm);c.cv.onpointermove=ev=>{c.hx=ev.offsetX;c.px=[ev.clientX,ev.clientY];c.dirty=true;kick()};
+  c.cv.onpointerleave=()=>{c.hx=null;c.dirty=true;$("#tip").hidden=true;kick()};
+  this.tiles.append(e);this.ch.set(k,c);ro.observe(c.cv);c.cv._c=c;return c}
+ hide(k){const d=this.d,c=this.ch.get(k);if(d.kind==="swd"&&d.watch?.includes(k))act({id:this.id,op:"watch",name:k,on:false}).then(()=>{if(this.vd.open)this.loadVars()});
+  else if(d.pin_watch.includes(k))act({id:this.id,op:"pin_watch",name:k,on:false});else c.hidden=true;
+  c.tile.remove();if(!c.hidden)this.ch.delete(k)}
+ feed(d){
+  this.d=d;const live=d.status==="live"||d.status==="silent"||d.status==="baud"||d.status==="binary"||d.status==="connecting";
+  setText(this.h,d.title);setText(this.det,d.detail+(d.kind==="swd"&&d.actual&&d.status==="live"?` · ${Math.round(d.actual)} Hz`:""));
+  setText(this.stt,L[d.status]||d.status);this.st.className="st "+({live:"good",connecting:"idle",silent:"warn",baud:"warn",binary:"warn",released:"idle",unplugged:"idle"}[d.status]||"bad");
+  const off=["released","unplugged"].includes(d.status);
+  this.bCon.hidden=d.status!=="released";this.bRel.hidden=off;this.bRem.hidden=!(d.kind==="net"||d.status==="unplugged");
+  this.bReset.hidden=d.kind!=="serial"||d.native||off;this.baud.hidden=d.kind!=="serial"||d.native;this.rate.hidden=d.kind!=="swd"||d.max_rate<2||off;
+  if(d.kind==="serial"&&!d.native){const key=d.baud+"|"+d.baud_auto+lang;if(this.bk!==key){this.bk=key;this.baud.textContent="";
+    const o=el("option",0,`${L.autob}${d.baud_auto?" · "+d.baud:""}`);o.value="";this.baud.append(o);
+    for(const b of new Set([2400,4800,9600,19200,38400,57600,74880,115200,230400,250000,460800,500000,921600,1000000,2000000,d.baud])){const q=el("option",0,b);q.value=b;this.baud.append(q)}
+    this.baud.value=d.baud_auto?"":d.baud}}
+  if(d.kind==="swd"&&document.activeElement!==this.rate)this.rate.value=d.rate;
+  let h="";if(d.status==="silent")h=d.kind==="serial"?L.h_silent:"";else if(["busy","perm","released","binary"].includes(d.status))h=d.status==="released"&&d.kind==="net"?"":L["h_"+d.status];
+  else if(d.status==="error")h=(d.kind==="swd"?L.h_swderr+" ":"")+"("+tr(d.status_detail)+")";
+  else if(d.status==="live"&&d.kind!=="swd"&&!this.ch.size&&this.term.childElementCount>3)h=L.h_wait;
+  else if(d.status==="live"&&d.kind==="swd"&&d.max_rate<2)h=L.slow;
+  setText(this.hint,h);this.hint.hidden=!h;
+  this.fw.hidden=d.kind!=="swd"||off||d.status==="error";
+  if(d.kind==="swd"){const f=d.fw;setText(this.fwt,f?`${f.name}: ${f.match===true?"✓ "+L.m_true:f.match===false?"⚠ "+L.m_false:L.m_null}${d.watch.length?"":". "+L.nopick}`:L["f_"+d.fw_state]||L.f_none);
+   this.fwt.className=f&&f.match===false?"bad":"";this.fwt.title=f?f.path:"";this.bSearch.hidden=d.fw_state==="searching"||d.fw_state==="auto";
+   if(this.fk!==f?.path){this.fk=f?.path;if(this.vd.open)this.loadVars()}}
+  this.vd.hidden=d.kind!=="swd"||!d.fw;
+  setText(this.tsum,d.kind==="swd"?L.log:L.term);this.sf.hidden=d.kind!=="serial"||!live;this.tpad.hidden=!this.sf.hidden;
+  for(const[t,o]of d.frames)for(const k in o){const c=this.chan(k);c.t.push(t);c.v.push(o[k]);if(o[k]<c.min)c.min=o[k];if(o[k]>c.max)c.max=o[k];c.dirty=true}
+  for(const c of this.ch.values()){c.unit=d.units[c.k]||"";if(c.t.length>45000){c.t.splice(0,10000);c.v.splice(0,10000)}}
+  if(d.lines.length&&!paused){const b=this.term,stick=b.scrollHeight-b.scrollTop-b.clientHeight<30;
+   for(const[,dir,s]of d.lines)b.append(el("div",dir,(dir==="tx"?"→ ":"")+(dir==="sys"&&lang==="tr"?tr(s).replace(/ variables$/," değişken"):s)));while(b.childElementCount>500)b.firstChild.remove();if(stick)b.scrollTop=b.scrollHeight}
+  if(!paused){this.drawBoard(d);this.drawPins(d)}
+  this.lib.hidden=!(d.kind==="serial"&&!d.board&&d.status==="live"&&/arduino|esp/i.test(d.title));
+ }
+ drawBoard(d){
+  const b=d.board,off=["released","unplugged"].includes(d.status);this.bd.hidden=!b||off;if(!b||off)return;
+  const opts=boardOf(b.chip),sk="board:"+b.chip;let name=store.get(sk,opts[0]);if(!opts.includes(name))name=opts[0];
+  const key=[b.chip,b.mode,name,lang].join("|");
+  if(this.bkey!==key){this.bkey=key;const B=BOARDS[name];this.bd.textContent="";this.br=new Map();
+   const h=el("div","bh");h.append(el("b",0,b.mode==="tara"?L.mtara:b.chip.startsWith("RASP")?"":L.mkod));
+   if(opts.length){const s=el("select","sp");s.setAttribute("aria-label",L.board);for(const o of opts)s.append(el("option",0,o));s.value=name;s.disabled=opts.length<2;s.onchange=()=>{store.set(sk,s.value);this.drawBoard(this.d)};h.append(s)}
+   const w=el("div","bw"+(B?"":" solo"));
+   if(B){const g=el("div","brd"),p=el("div","pcb"+(B.u===1?" usbb":""));if(B.u<2)p.append(el("div","usb","USB"));p.append(el("div","mcu",b.chip));
+    const L_=B.l.split(","),R_=B.r.split(",");p.style.gridRow="1 / span "+Math.max(L_.length,R_.length);g.append(p);
+    const mk=(t,i,side)=>{const[lbl,no]=t.split("|"),n=no??(/^(\d+|A\d)$/.test(lbl)?lbl:null),id=n==null?null:/^A/.test(n)?n:(/^(ESP|RASP)/.test(b.chip)?"GPIO":"D")+n;
+     const e=el(id?"button":"div","pr "+side+(id?"":" pw"));if(id){e.type="button";e.onclick=()=>{const on=this.d.pin_watch.includes(id);if(on)this.hide(id);else act({id:this.id,op:"pin_watch",name:id,on:true})}}
+     e.style.gridRow=i+1;const tx=el("span","tx"),ar=el("span","ar"),nm=el("span","nm mono",no!=null||!id?lbl:id.replace("GPIO","IO"));if(id)e.title=id+" · "+L.pinh;
+     e.append(tx,ar,nm,el("span","leg"));g.append(e);const o={e,tx,ar,lbl,side,id};if(!this.br.has(id||lbl))this.br.set(id||lbl,[]);this.br.get(id||lbl).push(o)};
+    L_.forEach((t,i)=>mk(t,i,"l"));R_.forEach((t,i)=>mk(t,i,"r"));w.append(g)}
+   const sl=el("div","sl"),s1=el("div");s1.append(el("h3",0,L.sens),this.sls=el("div"));
+   if(b.mode==="tara"){this.sw=btn(L.scanw,async()=>{if(await act({id:this.id,op:"scan"}))toast(L.scanning)});this.sw.style.marginTop="9px";s1.append(this.sw,el("p","fine",L.scanwt))}
+   s1.append(el("p","fine",L.analogn));sl.append(s1);
+   if(B&&(/VIN/.test(B.l+B.r)||b.chip==="ESP32")&&b.chip.startsWith("ESP")){const s2=el("div");s2.append(el("h3",0,L.vin));const r=el("div","vin"),q=this.vs=el("select"),i=this.vr=el("input");q.setAttribute("aria-label",L.vin);
+     i.type="number";i.step="0.01";i.min="1";i.value=store.get("vinr:"+this.id,2);i.setAttribute("aria-label",L.ratio);i.oninput=()=>store.set("vinr:"+this.id,i.value);q.onchange=()=>store.set("vinp:"+this.id,q.value);this.vk="";
+     r.append(q,el("span","mut",L.ratio),i);s2.append(r,el("p","fine",L.vinh+" "+L.vinh2+(b.mode==="kod"?" "+L.vinkod:"")));sl.append(s2)}else this.vs=null;
+   w.append(sl);this.bd.append(h,w);this.sk=null}
+  const pins=new Map();for(const g of d.pins||[])for(const p of g.pins)pins.set(p.n,p);
+  const sn=new Map();for(const x of d.sensors||[])if(x.pins.length===1&&x.bus!=="I2C")sn.set(x.pins[0],x.name);
+  if(this.vs){const an=[...pins.values()].filter(p=>p.mv!=null).map(p=>p.n),k=an.join();if(this.vk!==k&&document.activeElement!==this.vs){this.vk=k;const cur=store.get("vinp:"+this.id,d.id.startsWith("demo")?"GPIO35":"");this.vs.textContent="";for(const o of["",...an]){const e=el("option",0,o||L.voff);e.value=o;this.vs.append(e)}this.vs.value=an.includes(cur)?cur:""}}
+  const vp=this.vs&&pins.get(this.vs.value),rat=this.vs?Math.max(1,+this.vr.value||1):1;
+  if(this.br)for(const[k,os]of this.br)for(const o of os){let t="",v="",ar="",c="";const p=o.id&&pins.get(k);
+   if(!o.id){if(o.lbl==="VIN"&&vp)v=V(vp.mv*rat);else if(o.lbl==="5V"&&b.v5)v=V(b.v5);else if(o.lbl==="5V"&&vp&&b.chip==="ESP32")v=V(vp.mv*rat);else if(["VIN","5V","3V3"].includes(o.lbl))t=L.noms}
+   else if(!p)c=" nc";
+   else if(p.mv!=null){v=V(p.mv);t=o.id===this.vs?.value?"VIN ÷ "+rat:L.an}
+   else if(p.m==="nc"){t=L.nc;c=" nc"}
+   else{v=String(p.v);t=(p.r||L[p.m])+(p.pull==="u"?" ↑R":p.pull==="d"?" ↓R":"");c=p.v?" on":"";ar=p.m==="out"||/PWM|TX|SCK|SCL|MOSI|CS/.test(p.r||"")?"out":p.m==="in"||/RX|MISO/.test(p.r||"")?"in":"io"}
+   if(sn.has(k))t=sn.get(k);
+   ar=ar==="io"?"↔":ar?((ar==="in")===(o.side==="l")?"→":"←"):"";
+   const sig=v+"|"+t;if(o.sig!==sig){o.sig=sig;o.tx.textContent="";if(v)o.tx.append(el("b",0,v));if(t)o.tx.append((v?" ":"")+t)}setText(o.ar,ar);
+   const cls="pr "+o.side+(o.id?"":" pw")+c;if(o.e.className!==cls)o.e.className=cls;if(o.id)o.e.setAttribute("aria-pressed",d.pin_watch.includes(k))}
+  const sk2=JSON.stringify([d.sensors,d.i2c_stuck,b.v5>>5]);if(this.sk!==sk2){this.sk=sk2;this.sls.textContent="";
+   for(const x of d.sensors||[]){const r=el("div","sn");r.append(el("b",0,trw(x.name)),el("span",x.sure?"good":"warn",x.sure?"✓ "+L.sure:"? "+L.guess),el("small","mono",[trw(x.bus),x.addr,x.pins.join(" + ")].filter(Boolean).join(" · ")));this.sls.append(r)}
+   if(!(d.sensors||[]).length)this.sls.append(el("div","mut",L.nosens));if(d.i2c_stuck)this.sls.append(el("p","fine",L.i2cfix));
+   if(b.v5)this.sls.append(el("p","fine",L.v5+": "+V(b.v5)))}
+ }
+ drawPins(d){const g=d.pins||[];this.pins.hidden=!g.length||(d.board&&boardOf(d.board.chip).length>0)||["released","unplugged"].includes(d.status);if(!g.length)return;
+  const key=g.map(x=>x.g+x.pins.map(p=>p.n).join()).join("|")+lang;
+  if(this.pk!==key){this.pk=key;this.pins.textContent="";this.pe=new Map();
+   for(const x of g){const r=el("div","pg"),l=el("div","pl");r.append(el("b",0,x.g),l);
+    for(const p of x.pins){const b=btn("",()=>{const on=this.d.pin_watch.includes(p.n);if(on)this.hide(p.n);else act({id:this.id,op:"pin_watch",name:p.n,on:true})},"pin");
+     b.append(el("span","mono",p.n),el("small"));b.title=L.pinh;l.append(b);this.pe.set(p.n,b)}this.pins.append(r)}}
+  for(const x of g)for(const p of x.pins){const b=this.pe.get(p.n);b.className="pin"+(p.m==="an"||p.m==="nc"?" an":p.v?" on":"");setText(b.lastChild,p.mv!=null?V(p.mv):p.m==="an"?L.an:p.m==="nc"?L.nc:p.v+" "+(p.r||L[p.m]||p.m));b.setAttribute("aria-pressed",d.pin_watch.includes(p.n))}}
+}
+let css;function readCss(){const s=getComputedStyle(document.documentElement);css={};for(const k of["series","fill","line","ink","ink2","surface"])css[k]=s.getPropertyValue("--"+k).trim()}
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{readCss();kick()});readCss();
+const ro=new ResizeObserver(es=>{for(const e of es)e.target._c.dirty=true;kick()});
+function lower(a,x){let l=0,r=a.length;while(l<r){const m=l+r>>1;if(a[m]<x)l=m+1;else r=m}return l}
+function draw(c,now){
+ const cv=c.cv,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;const r=devicePixelRatio||1;
+ if(cv.width!==Math.round(w*r)||cv.height!==Math.round(h*r)){cv.width=Math.round(w*r);cv.height=Math.round(h*r)}
+ const g=cv.getContext("2d");g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
+ const big=h>150,pl=big?58:0,pb=big?20:3,pt=big?10:4,W=w-pl-6,H=h-pt-pb,t1=now,t0=now-win;
+ let i=Math.max(0,lower(c.t,t0)-1);const e=lower(c.t,t1+1e-6);
+ let lo=Infinity,hi=-Infinity;for(let k=i;k<e;k++){if(c.v[k]<lo)lo=c.v[k];if(c.v[k]>hi)hi=c.v[k]}
+ const cur=e?c.v[e-1]:null;setNode(c.vt,fmt(cur));setText(c.u,c.unit||"");
+ setText(c.mi,lo<Infinity?`${L.min} ${fmt(lo)}`:"");setText(c.ma,hi>-Infinity?`${L.max} ${fmt(hi)}`:"");
+ cv.setAttribute("aria-label",c.k+" "+fmt(cur));
+ if(e<=i)return;if(hi===lo){const d=Math.abs(hi)*.05||1;hi+=d;lo-=d}
+ const X=t=>pl+(t-t0)/win*W,Y=v=>pt+(hi-v)/(hi-lo)*H;
+ if(big){g.font="12px system-ui,sans-serif";g.strokeStyle=css.line;g.fillStyle=css.ink2;g.lineWidth=1;g.textAlign="right";g.textBaseline="middle";
+  const raw=(hi-lo)/4,p=10**Math.floor(Math.log10(raw)),st=[1,2,5,10].find(m=>m*p>=raw)*p,dg=Math.max(0,Math.min(8,-Math.floor(Math.log10(st)+1e-9)));
+  for(let v=Math.ceil(lo/st)*st;v<=hi+st*1e-6;v+=st){const y=Math.round(Y(v))+.5;g.beginPath();g.moveTo(pl,y);g.lineTo(pl+W,y);g.stroke();g.fillText(Math.abs(v)>=1e6?v.toExponential(1):(Math.abs(v)<st/1e3?0:v).toFixed(dg),pl-7,y)}
+  g.textBaseline="alphabetic";for(let k=0;k<=4;k++){const s=win*(4-k)/4;g.textAlign=k===4?"right":k?"center":"left";g.fillText(s?`-${s>=60?s/60+" dk".replace("dk",lang==="tr"?"dk":"min"):s+" s"}`:L.now,pl+W*k/4,h-4)}}
+ g.save();g.beginPath();g.rect(pl,0,W+6,h);g.clip();g.beginPath();
+ // piksel sütunu başına min/max: hızlı veride tepe değerleri kaybolmaz
+ const step=isStep(c,i,e);let px=null,mn,mx,ly,fx,lx;const flush=()=>{if(px==null)return;if(fx==null){g.moveTo(px,ly0);fx=px}g.lineTo(px,mn);g.lineTo(px,mx);g.lineTo(px,ly);lx=px};let ly0;
+ for(let k=i;k<e;k++){const x=Math.round(X(c.t[k])*2)/2,y=Y(c.v[k]);if(x!==px){flush();if(step&&px!=null)g.lineTo(x,ly);px=x;mn=mx=y;if(fx==null)ly0=y}else{if(y<mn)mn=y;if(y>mx)mx=y}ly=y}
+ flush();g.strokeStyle=css.series;g.lineWidth=2;g.lineJoin="round";g.stroke();
+ g.lineTo(lx,pt+H);g.lineTo(fx,pt+H);g.closePath();g.fillStyle=css.fill;g.fill();
+ g.beginPath();g.arc(Math.min(lx,pl+W),ly,3.5,0,7);g.fillStyle=css.series;g.fill();g.strokeStyle=css.surface;g.lineWidth=1.5;g.stroke();
+ if(c.hx!=null){const t=t0+(c.hx-pl)/W*win;let k=lower(c.t,t);if(k>i&&(k>=e||t-c.t[k-1]<c.t[k]-t))k--;k=Math.min(Math.max(k,i),e-1);
+  const x=Math.round(X(c.t[k]))+.5;g.strokeStyle=css.ink2;g.lineWidth=1;g.beginPath();g.moveTo(x,pt);g.lineTo(x,pt+H);g.stroke();g.beginPath();g.arc(x,Y(c.v[k]),4,0,7);g.fillStyle=css.series;g.fill();
+  const tip=$("#tip");tip.textContent=`${fmt(c.v[k])} ${c.unit||""} · ${new Date(c.t[k]*1000).toLocaleTimeString(lang)}`;tip.hidden=false;
+  tip.style.left=Math.min(c.px[0]+12,innerWidth-tip.offsetWidth-8)+"px";tip.style.top=c.px[1]-34+"px"}
+ g.restore();
+}
+function setNode(n,t){if(n.nodeValue!==t)n.nodeValue=t}
+function isStep(c,i,e){if(e-i<2)return false;const s=new Set();for(let k=i;k<e;k+=1){if(!Number.isInteger(c.v[k]))return false;s.add(c.v[k]);if(s.size>6)return false}return true}
+let raf=0;function kick(){if(!raf)raf=requestAnimationFrame(paint)}
+function paint(){raf=0;const now=paused?pauseAt:Date.now()/1000+skew-.15;
+ for(const d of devs.values())for(const c of d.ch.values()){const run=d.d&&d.d.status==="live"&&!paused;if((run||c.dirty)&&!c.hidden){c.dirty=false;draw(c,paused||run?now:Math.max(...c.t.slice(-1),0))}}}
+async function poll(){
+ try{const r=await fetch(`/api/state?since=${seq}&epoch=${epoch}`);const s=await r.json();
+  if(epoch!==s.epoch){for(const d of devs.values())d.root.remove();devs.clear();epoch=s.epoch}
+  seq=s.seq;const k=s.now-Date.now()/1000;skew=skew?skew*.9+k*.1:k;last=s;
+  const ids=new Set(s.sources.map(x=>x.id));for(const[id,d]of devs)if(!ids.has(id)){d.root.remove();devs.delete(id)}
+  for(const x of s.sources){if(!devs.has(x.id))devs.set(x.id,new Dev(x.id));devs.get(x.id).feed(x)}
+  $("#empty").hidden=!!s.sources.length;$("#auto").setAttribute("aria-pressed",s.auto);avail(s.available);$("#off").hidden=true;kick()
+ }catch(e){if(!(e instanceof TypeError))console.error(e);$("#off").hidden=false}
+ setTimeout(poll,document.hidden?1000:120)}
+let ak="";function avail(a){const k=JSON.stringify(a)+lang;if(k===ak)return;ak=k;const e=$("#avail");e.textContent="";e.hidden=!a.length;if(!a.length)return;
+ e.append(el("span","mut",L.other));for(const x of a){const d=el("div");d.append(el("b",0,x.title),el("span","mut mono",x.detail),btn(L.connect,()=>act({op:"connect",id:x.id})));e.append(d)}}
+function chrome_(){
+ document.documentElement.lang=lang;$("#lang").textContent=lang==="tr"?"English":"Türkçe";$("#auto").textContent=L.auto;$("#addnet").textContent=L.net;$("#netgo").textContent=L.connect;$("#netscan").textContent=L.scan;$("#off").textContent=L.off;$("#addr").setAttribute("aria-label",L.net);
+ $("#pause").textContent=paused?L.resume:L.pause;const w=$("#win");w.textContent="";for(const[s,n]of[[10,"10 s"],[30,"30 s"],[120,"2 "+(lang==="tr"?"dk":"min")],[600,"10 "+(lang==="tr"?"dk":"min")]]){const b=btn(n,()=>{win=s;store.set("win",s);chrome_();for(const d of devs.values())for(const c of d.ch.values())c.dirty=true;kick()});b.setAttribute("aria-pressed",s===win);w.append(b)}
+ const e=$("#empty");e.textContent="";e.append(el("h1",0,L.e1),el("div","mut",L.e2));const y=el("div","ways");for(const k of["w1","w2","w3"]){const d=el("div");d.append(el("h3",0,L[k]),el("p",0,L[k+"p"]));y.append(d)}e.append(y)}
+$("#lang").onclick=()=>{lang=lang==="tr"?"en":"tr";L=T[lang];store.set("lang",lang);chrome_();epoch="";seq=0;for(const d of devs.values())d.root.remove();devs.clear()};
+$("#pause").onclick=()=>{paused=!paused;pauseAt=Date.now()/1000+skew;chrome_();kick()};
+$("#auto").onclick=()=>act({op:"auto",on:!last?.auto});
+$("#addnet").onclick=()=>{$("#netform").hidden=!$("#netform").hidden;if(!$("#netform").hidden)$("#addr").focus()};
+$("#netform").onsubmit=async e=>{e.preventDefault();if(await act({op:"add_net",addr:$("#addr").value}))$("#netform").hidden=true};
+$("#netscan").onclick=()=>act({op:"scan_net"});
+chrome_();poll();
+</script>
+</body>
+</html>

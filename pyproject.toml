@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plugandsee"
+description = "Plug in a board, see its data: live dashboard for STM32 (ST-Link), Arduino, ESP32, Pico and Raspberry Pi"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Abdullah Eren İynemli" }]
+dynamic = ["version"]
+dependencies = ["pyserial>=3.5", "pyelftools>=0.30", "pyocd>=0.36"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pyinstaller"]
+
+[project.scripts]
+plugandsee = "plugandsee.__main__:main"
+
+[tool.setuptools]
+packages = ["plugandsee"]
+
+[tool.setuptools.package-data]
+plugandsee = ["web/index.html"]
+
+[tool.setuptools.dynamic]
+version = { attr = "plugandsee.__version__" }
