@@ -10,7 +10,7 @@ No port, baud rate or variable address to set up: a board is recognised when you
 
 ## Start
 
-- **Windows:** double-click `start.bat` (needs Python 3.9+; it sets up its own environment the first time).
+- **Windows:** double-click `start.bat` (needs Python 3.10+; it sets up its own environment the first time).
 - **Linux / macOS:** `./start.sh`
 - **Without a board:** `start.bat --demo`
 

@@ -10,7 +10,7 @@ Port, baud ya da değişken adresi ayarlamazsın: kart takılınca tanınır, ba
 
 ## Başlat
 
-- **Windows:** `start.bat` dosyasına çift tıkla (Python 3.9+ gerekir; ilk açılışta kendi ortamını kurar).
+- **Windows:** `start.bat` dosyasına çift tıkla (Python 3.10+ gerekir; ilk açılışta kendi ortamını kurar).
 - **Linux / macOS:** `./start.sh`
 - **Kart olmadan denemek için:** `start.bat --demo`
 

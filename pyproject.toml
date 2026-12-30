@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "plugandsee"
 description = "Plug in a board, see its data: live dashboard for STM32 (ST-Link), Arduino, ESP32, Pico and Raspberry Pi"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Abdullah Eren İynemli" }]
 dynamic = ["version"]

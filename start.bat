@@ -21,7 +21,7 @@ exit /b 0
 
 :hata
 echo.
-echo Setup failed. Python 3.9 or newer is required: https://www.python.org/downloads/
+echo Setup failed. Python 3.10 or newer is required: https://www.python.org/downloads/
 echo Tick "Add python.exe to PATH" while installing, then open this file again.
 echo Kurulum olmadi. Python kurarken "Add python.exe to PATH" kutusunu isaretle, sonra bu dosyayi yeniden ac.
 pause
